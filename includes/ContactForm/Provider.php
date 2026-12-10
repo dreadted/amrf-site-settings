@@ -224,22 +224,34 @@ class Provider
 	}
 
 	/**
+	 * Prints an on/off switch, with the "_submitted" marker that tells "switched off" from "not on the form".
 	 * Same .switch/.slider markup as Settings\Manager::renderCheckbox().
 	 *
+	 * @param string $option Option name the field belongs to.
+	 * @param string $key Setting key within the option.
+	 * @param bool $checked Whether the switch is on.
+	 * @param string $description Translated description, printed below the switch.
 	 * @return void
 	 */
+	private function renderSwitch(string $option, string $key, bool $checked, string $description): void
+	{
+		printf('<input type="hidden" name="%1$s[%2$s_submitted]" value="1" />', esc_attr($option), esc_attr($key));
+		printf(
+			'<label class="switch"><input type="checkbox" name="%1$s[%2$s]" value="1" %3$s /><span class="slider round"></span></label><p class="description">%4$s</p>',
+			esc_attr($option),
+			esc_attr($key),
+			checked($checked, true, false),
+			esc_html($description)
+		);
+	}
+
 	public function renderConsistentStylingField(): void
 	{
-		$enabled = Repository::isConsistentStylingEnabled();
-		$name = Repository::OPTION_NAME . '[enable_consistent_styling]';
-		$submitted_name = Repository::OPTION_NAME . '[enable_consistent_styling_submitted]';
-
-		printf('<input type="hidden" name="%s" value="1" />', esc_attr($submitted_name));
-		printf(
-			'<label class="switch"><input type="checkbox" name="%1$s" value="1" %2$s /><span class="slider round"></span></label><p class="description">%3$s</p>',
-			esc_attr($name),
-			checked($enabled, true, false),
-			esc_html__('Maps FluentForm\'s own color/border-radius variables to this site\'s theme colors and applies additional styling fixes, on every FluentForm on the site.', 'amrf-admin')
+		$this->renderSwitch(
+			Repository::OPTION_NAME,
+			'enable_consistent_styling',
+			Repository::isConsistentStylingEnabled(),
+			__('Maps FluentForm\'s own color/border-radius variables to this site\'s theme colors and applies additional styling fixes, on every FluentForm on the site.', 'amrf-admin')
 		);
 	}
 
@@ -251,16 +263,11 @@ class Provider
 	 */
 	public function renderAltchaEnabledField(): void
 	{
-		$enabled = Repository::isAltchaEnabled();
-		$name = Repository::OPTION_NAME . '[altcha_enabled]';
-		$submitted_name = Repository::OPTION_NAME . '[altcha_enabled_submitted]';
-
-		printf('<input type="hidden" name="%s" value="1" />', esc_attr($submitted_name));
-		printf(
-			'<label class="switch"><input type="checkbox" name="%1$s" value="1" %2$s /><span class="slider round"></span></label><p class="description">%3$s</p>',
-			esc_attr($name),
-			checked($enabled, true, false),
-			esc_html__('Adds invisible, no-configuration spam protection to every FluentForm on the site. Turn off if this site already handles spam protection another way (e.g. its own plugin).', 'amrf-admin')
+		$this->renderSwitch(
+			Repository::OPTION_NAME,
+			'altcha_enabled',
+			Repository::isAltchaEnabled(),
+			__('Adds invisible, no-configuration spam protection to every FluentForm on the site. Turn off if this site already handles spam protection another way (e.g. its own plugin).', 'amrf-admin')
 		);
 	}
 
@@ -278,14 +285,11 @@ class Provider
 			return;
 		}
 
-		$name = Repository::OPTION_NAME . '[apply_fluentform_baseline]';
-		$submitted_name = Repository::OPTION_NAME . '[apply_fluentform_baseline_submitted]';
-
-		printf('<input type="hidden" name="%s" value="1" />', esc_attr($submitted_name));
-		printf(
-			'<label class="switch"><input type="checkbox" name="%1$s" value="1" /><span class="slider round"></span></label><p class="description">%2$s</p>',
-			esc_attr($name),
-			esc_html__('Overwrites FluentForm\'s own Global Settings → Miscellaneous on save, regardless of their current values: enables IP logging (as proof of consent), turns form view analytics off, enables honeypot and token-based spam protection, disables the classic-editor button and auto tab-index, and enables no-conflict mode. Also writes FluentForm\'s default validation messages (e.g. "This field is required") in the site language, so they no longer follow the saving admin\'s own language. Also renames form ID 1 to "Kontaktformulär", replaces its fields with this site\'s baseline set (name, email, a required message field), and applies this site\'s baseline confirmation message and email notification to it. On a local site (WP_ENVIRONMENT_TYPE "local") where FluentSMTP is active but has no connections yet, also adds an SMTP connection to Mailhog (port 1025) using this site\'s own domain as the sender address, and sets it as the default connection. Existing FluentSMTP connections are never changed. A one-time action, not a saved setting — resets to off after saving.', 'amrf-admin')
+		$this->renderSwitch(
+			Repository::OPTION_NAME,
+			'apply_fluentform_baseline',
+			false,
+			__('Overwrites FluentForm\'s own Global Settings → Miscellaneous on save, regardless of their current values: enables IP logging (as proof of consent), turns form view analytics off, enables honeypot and token-based spam protection, disables the classic-editor button and auto tab-index, and enables no-conflict mode. Also writes FluentForm\'s default validation messages (e.g. "This field is required") in the site language, so they no longer follow the saving admin\'s own language. Also renames form ID 1 to "Kontaktformulär", replaces its fields with this site\'s baseline set (name, email, a required message field), and applies this site\'s baseline confirmation message and email notification to it. On a local site (WP_ENVIRONMENT_TYPE "local") where FluentSMTP is active but has no connections yet, also adds an SMTP connection to Mailhog (port 1025) using this site\'s own domain as the sender address, and sets it as the default connection. Existing FluentSMTP connections are never changed. A one-time action, not a saved setting — resets to off after saving.', 'amrf-admin')
 		);
 		printf(
 			'<p class="description">%s</p>',
@@ -351,12 +355,11 @@ class Provider
 		$list_id = $name . '_admin_contacts_list_id';
 		$current = (int) $settings['admin_contacts_list_id'];
 
-		printf('<input type="hidden" name="%s[admin_contacts_as_customers_submitted]" value="1" />', esc_attr($name));
-		printf(
-			'<label class="switch"><input type="checkbox" name="%1$s[admin_contacts_as_customers]" value="1" %2$s /><span class="slider round"></span></label><p class="description">%3$s</p>',
-			esc_attr($name),
-			checked($settings['admin_contacts_as_customers'], true, false),
-			esc_html__('Contacts added in FluentCRM\'s admin, by hand or by import, become customers on the list below, with the status chosen when adding them. A customer who unsubscribes keeps their data; tag them "Do not contact" to strip it.', 'amrf-admin')
+		$this->renderSwitch(
+			$name,
+			'admin_contacts_as_customers',
+			$settings['admin_contacts_as_customers'],
+			__('Contacts added in FluentCRM\'s admin, by hand or by import, become customers on the list below, with the status chosen when adding them. A customer who unsubscribes keeps their data; tag them "Do not contact" to strip it.', 'amrf-admin')
 		);
 
 		printf('<p><label for="%1$s">%2$s</label> <select id="%1$s" name="%3$s[admin_contacts_list_id]">', esc_attr($list_id), esc_html__('List:', 'amrf-admin'), esc_attr($name));
