@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 
 /**
  * Strips an unsubscribed contact to email, status, source, dates, unsubscribe reason, system-log notes and "Do not contact".
- * Runs on every unsubscribe and from PrivacyEraser.
+ * Runs on every unsubscribe except a customer's, and from PrivacyEraser and DoNotContact.
  *
  * @package Antropomorf\FluentCrm
  */
@@ -46,6 +46,11 @@ class ContactReducer
 	 */
 	public function reduceUnsubscribed($subscriber, string $oldStatus, string $newStatus): void
 	{
+		// A customer keeps their data; "Do not contact" strips it through DoNotContact.
+		if ($subscriber->contact_type === 'customer') {
+			return;
+		}
+
 		if ($newStatus === 'unsubscribed') {
 			// Lists are kept so a confirmed re-subscription gets the newsletter again.
 			self::reduce((int) $subscriber->id, true);

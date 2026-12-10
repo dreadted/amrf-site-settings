@@ -4,6 +4,7 @@ namespace Antropomorf\ContactForm;
 
 use Antropomorf\Forms\Menu;
 use Antropomorf\PageQr\AdminColumn;
+use FluentCrm\App\Models\Lists;
 
 if (!defined('ABSPATH')) {
 	exit;
@@ -138,6 +139,15 @@ class Provider
 			self::GDPR_PAGE_SLUG,
 			'gdpr_section'
 		);
+		if (defined('FLUENTCRM')) {
+			add_settings_field(
+				'admin_contacts_as_customers',
+				__('Contacts Added in the Admin', 'amrf-admin'),
+				[$this, 'renderAdminContactsField'],
+				self::GDPR_PAGE_SLUG,
+				'gdpr_section'
+			);
+		}
 	}
 
 	/**
@@ -332,5 +342,33 @@ class Provider
 			esc_attr($days),
 			esc_html__('Blank or 0 = keep forever.', 'amrf-admin')
 		);
+	}
+
+	public function renderAdminContactsField(): void
+	{
+		$settings = GdprRepository::getSettings();
+		$name = GdprRepository::OPTION_NAME;
+		$list_id = $name . '_admin_contacts_list_id';
+		$current = (int) $settings['admin_contacts_list_id'];
+
+		printf('<input type="hidden" name="%s[admin_contacts_as_customers_submitted]" value="1" />', esc_attr($name));
+		printf(
+			'<label class="switch"><input type="checkbox" name="%1$s[admin_contacts_as_customers]" value="1" %2$s /><span class="slider round"></span></label><p class="description">%3$s</p>',
+			esc_attr($name),
+			checked($settings['admin_contacts_as_customers'], true, false),
+			esc_html__('Contacts added in FluentCRM\'s admin, by hand or by import, become customers on the list below, with the status chosen when adding them. A customer who unsubscribes keeps their data; tag them "Do not contact" to strip it.', 'amrf-admin')
+		);
+
+		printf('<p><label for="%1$s">%2$s</label> <select id="%1$s" name="%3$s[admin_contacts_list_id]">', esc_attr($list_id), esc_html__('List:', 'amrf-admin'), esc_attr($name));
+		printf('<option value="0" %1$s>%2$s</option>', selected($current, 0, false), esc_html__('None', 'amrf-admin'));
+		foreach (Lists::orderBy('title')->get() as $list) {
+			printf(
+				'<option value="%1$d" %2$s>%3$s</option>',
+				(int) $list->id,
+				selected($current, (int) $list->id, false),
+				esc_html($list->title)
+			);
+		}
+		echo '</select></p>';
 	}
 }

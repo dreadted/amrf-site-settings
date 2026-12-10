@@ -22,6 +22,7 @@ class Bootstrap
 		new ConsentLog();
 		new ForceSubscribeGuard();
 		new ContactReducer();
+		new AdminContactDefaults();
 		new DefaultCampaignTemplate();
 		new DoNotContact();
 		new PrivacyEraser();

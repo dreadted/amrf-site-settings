@@ -128,6 +128,7 @@ The touch icon is never linked in `<head>`, since Chrome on Android would use th
 - Registers form submissions with WordPress's own **Tools → Export/Erase Personal Data** tools
 - A daily cron that deletes submissions past a configurable retention period for a chosen subset of forms
 - `[amrf_contact_retention]` prints that period as a phrase ("for up to 90 days", "until further notice") for the privacy policy
+- **Contacts Added in the Admin** (with FluentCRM active, off by default): contacts added through FluentCRM's Add Contact or any import become customers on a chosen list, keeping the status picked when adding them
 - WordPress's privacy request emails are signed with the contact person's name instead of "All at <site name>"
 
 #### Swish
@@ -235,8 +236,8 @@ otherwise they're inert:
 
 #### FluentCRM
 
-- Newsletter consent: a first opt-in through a form's newsletter checkbox subscribes directly (single opt-in) and logs the form, page, IP address and checkbox text as a note on the contact. Unsubscribing strips the contact down to its email address, status, lists and those notes. A later opt-in from the same address sends FluentCRM's double opt-in email instead, and only the click in it subscribes again. This relies on the feed's "Force Subscribe" being off, so the plugin keeps it off on every FluentCRM feed, both when a feed is saved and when it runs.
-- A "Do not contact" tag unsubscribes the contact, blocks any later subscription and makes the site ignore opt-ins for that address. Tools → Erase Personal Data reduces the contact to that tagged consent record instead of deleting it.
+- Newsletter consent: a first opt-in through a form's newsletter checkbox subscribes directly (single opt-in) and logs the form, page, IP address and checkbox text as a note on the contact. Unsubscribing strips the contact down to its email address, status, lists and those notes, unless its contact type is Customer: a customer keeps everything and only the subscription ends. A later opt-in from the same address sends FluentCRM's double opt-in email instead, and only the click in it subscribes again. This relies on the feed's "Force Subscribe" being off, so the plugin keeps it off on every FluentCRM feed, both when a feed is saved and when it runs.
+- A "Do not contact" tag unsubscribes and strips the contact (customers too, and also one that had already unsubscribed), blocks any later subscription and makes the site ignore opt-ins for that address. Tools → Erase Personal Data reduces the contact to that tagged consent record instead of deleting it.
 - Blocks FluentCRM's visitor identification cookies (`fc_hash_secure`, `fc_cid`), including the ones its unsubscribe, confirmation and manage-subscription pages set regardless of its own `fluent_crm/will_use_cookie` filter.
 - New campaigns start from the template chosen as FluentCRM's default campaign template, which FluentCRM itself stores but never applies.
 - Consent notes are written in the site's language, whoever triggers them. FluentCRM's public unsubscribe and preference pages get layout fixes.

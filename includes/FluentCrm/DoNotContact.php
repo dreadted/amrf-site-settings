@@ -76,9 +76,15 @@ class DoNotContact
 	 */
 	public function unsubscribeTagged($subscriber, $tagIds): void
 	{
-		if (in_array(self::getTagId(), array_map('intval', (array) $tagIds), true) && $subscriber->status !== 'unsubscribed') {
+		if (!in_array(self::getTagId(), array_map('intval', (array) $tagIds), true)) {
+			return;
+		}
+
+		if ($subscriber->status !== 'unsubscribed') {
 			$subscriber->updateStatus('unsubscribed');
 		}
+		// Unsubscribing leaves a customer's data, and an earlier unsubscribe kept the lists.
+		self::enforce($subscriber);
 	}
 
 	/**

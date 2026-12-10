@@ -16,18 +16,20 @@ class GdprRepository
 	public const OPTION_NAME = 'amrf_fluentform_privacy';
 
 	/**
-	 * @return array{contact_form_ids: int[], retention_days: string}
+	 * @return array{contact_form_ids: int[], retention_days: string, admin_contacts_as_customers: bool, admin_contacts_list_id: int}
 	 */
 	public static function getDefaults(): array
 	{
 		return [
 			'contact_form_ids' => [],
 			'retention_days' => '',
+			'admin_contacts_as_customers' => false,
+			'admin_contacts_list_id' => 0,
 		];
 	}
 
 	/**
-	 * @return array{contact_form_ids: int[], retention_days: string}
+	 * @return array{contact_form_ids: int[], retention_days: string, admin_contacts_as_customers: bool, admin_contacts_list_id: int}
 	 */
 	public static function getSettings(): array
 	{
@@ -37,7 +39,7 @@ class GdprRepository
 
 	/**
 	 * @param mixed $input Raw POSTed value for this option.
-	 * @return array{contact_form_ids: int[], retention_days: string}
+	 * @return array{contact_form_ids: int[], retention_days: string, admin_contacts_as_customers: bool, admin_contacts_list_id: int}
 	 */
 	public static function sanitize($input): array
 	{
@@ -57,6 +59,10 @@ class GdprRepository
 		return [
 			'contact_form_ids' => $contact_form_ids,
 			'retention_days' => (string) absint($input['retention_days'] ?? $current['retention_days']),
+			'admin_contacts_as_customers' => array_key_exists('admin_contacts_as_customers_submitted', $input)
+				? !empty($input['admin_contacts_as_customers'])
+				: $current['admin_contacts_as_customers'],
+			'admin_contacts_list_id' => absint($input['admin_contacts_list_id'] ?? $current['admin_contacts_list_id']),
 		];
 	}
 
@@ -87,5 +93,18 @@ class GdprRepository
 	public static function getRetentionDays(): int
 	{
 		return absint(self::getSettings()['retention_days']);
+	}
+
+	public static function areAdminContactsCustomers(): bool
+	{
+		return self::getSettings()['admin_contacts_as_customers'];
+	}
+
+	/**
+	 * @return int The FluentCRM list contacts added in the admin join, 0 for none.
+	 */
+	public static function getAdminContactsListId(): int
+	{
+		return absint(self::getSettings()['admin_contacts_list_id']);
 	}
 }
