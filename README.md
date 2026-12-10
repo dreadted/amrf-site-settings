@@ -119,7 +119,7 @@ The touch icon is never linked in `<head>`, since Chrome on Android would use th
 
 ##### Contact shortcut
 
-- `/<slug>` and `/<slug>/` redirect (302, never cached, also not by LiteSpeed) to the front page with `#contact-modal`, keeping any query string. The modal opens with the page at the top, removes the fragment so a reload doesn't reopen it, and loads the form scripts right away.
+- `/<slug>` and `/<slug>/` redirect (302, never cached, also not by LiteSpeed or WP Super Cache) to the front page with `#contact-modal`, keeping any query string. The modal opens with the page at the top, removes the fragment so a reload doesn't reopen it, and loads the form scripts right away.
 - Its QR code (`uploads/qr-links/qr-<host>-<slug>.png`, same format as the [page QR codes](#page-qr-codes)) encodes `/<slug>/?utm_source=qr&utm_content=<slug>`, so Umami can tell scans from visitors typing the address. It is created on save, checked again whenever the tab is opened (so a new domain or logo gets a new code), and removed when the field is emptied.
 - `amrf_get_contact_shortcut_url()` returns the shortcut's address, or `''` when none is set, e.g. for a theme's `llms.txt`.
 
@@ -223,7 +223,7 @@ the admin menu to right after Pages.
 ### Other
 
 - Every front-end page prints a small styled badge in the browser console with the site's host name and the active theme's version and author, colored with the theme's `--amrf-primary-color`, `--amrf-secondary-color` and `--amrf-text-color`.
-- With [LiteSpeed Cache](https://wordpress.org/plugins/litespeed-cache/) active, saving Site Settings, Swish or Umami settings purges the page cache.
+- With [LiteSpeed Cache](https://wordpress.org/plugins/litespeed-cache/) or [WP Super Cache](https://wordpress.org/plugins/wp-super-cache/) active, saving Site Settings, Swish or Umami settings purges the page cache.
 
 ### Optional integrations
 
@@ -254,7 +254,7 @@ otherwise they're inert:
 
 - [WordPress](https://wordpress.org/) 6.6 or later
 - [PHP](https://www.php.net/) 8.3 or later
-- [Fluent Forms](https://wordpress.org/plugins/fluentform/), [FluentCRM](https://wordpress.org/plugins/fluent-crm/) and/or [Support Genix Lite](https://wordpress.org/plugins/support-genix-lite/), only if you want the optional integrations above — the plugin works fully without them. The same goes for [The SEO Framework](https://wordpress.org/plugins/autodescription/) and [LiteSpeed Cache](https://wordpress.org/plugins/litespeed-cache/).
+- [Fluent Forms](https://wordpress.org/plugins/fluentform/), [FluentCRM](https://wordpress.org/plugins/fluent-crm/) and/or [Support Genix Lite](https://wordpress.org/plugins/support-genix-lite/), only if you want the optional integrations above — the plugin works fully without them. The same goes for [The SEO Framework](https://wordpress.org/plugins/autodescription/), [LiteSpeed Cache](https://wordpress.org/plugins/litespeed-cache/) and [WP Super Cache](https://wordpress.org/plugins/wp-super-cache/).
 
 ## Installation
 

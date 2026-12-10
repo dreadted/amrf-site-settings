@@ -7,6 +7,7 @@ use AltchaOrg\Altcha\Algorithm\ShaAlgorithm;
 use AltchaOrg\Altcha\Altcha as AltchaLib;
 use AltchaOrg\Altcha\CreateChallengeOptions;
 use AltchaOrg\Altcha\VerifySolutionOptions;
+use Antropomorf\Utilities\CachePurge;
 use FluentForm\Framework\Validator\ValidationException;
 
 if (!defined('ABSPATH')) {
@@ -112,7 +113,7 @@ class Altcha
 		));
 
 		// LiteSpeed ignores Cache-Control on REST; a cached challenge expires and fails every submit.
-		do_action('litespeed_control_set_nocache', 'amrf altcha challenge');
+		CachePurge::noCache('amrf altcha challenge');
 
 		$response = new \WP_REST_Response($challenge->toArray());
 		$response->header('Cache-Control', 'no-store');

@@ -3,6 +3,7 @@
 namespace Antropomorf\ContactForm;
 
 use Antropomorf\PageQr\Generator;
+use Antropomorf\Utilities\CachePurge;
 
 if (!defined('ABSPATH')) {
 	exit;
@@ -100,7 +101,7 @@ class Shortcut
 		$query = isset($_SERVER['QUERY_STRING']) ? wp_unslash($_SERVER['QUERY_STRING']) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_safe_redirect() sanitizes the URL.
 
 		// The utm_* parameters are left out of LiteSpeed's cache key, so a cached redirect would hand one visitor's query to the next.
-		do_action('litespeed_control_set_nocache', 'amrf contact shortcut');
+		CachePurge::noCache('amrf contact shortcut');
 		nocache_headers();
 		wp_safe_redirect(home_url('/') . ($query !== '' ? '?' . $query : '') . self::MODAL_FRAGMENT, 302);
 		exit;

@@ -2,6 +2,8 @@
 
 namespace Antropomorf\Swish;
 
+use Antropomorf\Utilities\CachePurge;
+
 if (!defined('ABSPATH')) {
 	exit;
 }
@@ -67,7 +69,7 @@ class LinkQr
 			self::query('me') === '1' ? '1' : ''
 		);
 
-		do_action('litespeed_control_set_nocache', 'amrf swish link qr');
+		CachePurge::noCache('amrf swish link qr');
 		nocache_headers();
 
 		if ($params['number'] === '' || !hash_equals(self::sign($params), self::query('sig')) || !QrCodeGenerator::ensureLink($params)) {
