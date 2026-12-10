@@ -3,6 +3,13 @@ Changelog
 
 All notable changes to this project will be documented in this file.
 
+1.0.1
+------
+- contact-form: render the settings switches through one helper
+- fluentcrm: keep customers' data on unsubscribe and make admin-added contacts customers
+- hardening: purge LiteSpeed cache when a hardening setting changes
+- contact-form-styling: inherit the button line-height and add a border-width token
+
 1.0.0
 ------
 - contact-form-styling: size multi-row textareas from rows and animate the one-row expansion
